@@ -80,3 +80,7 @@
 - [ ] Test whether enabling Iqra92's Android "Allow background activity" setting resolves the observed screen-off interruption.
 - [ ] If playback still stops, inspect the Google Play package build pipeline / Trusted Web Activity wrapper and add a native Android foreground media playback service (Media3/MediaSession) in that Android project; a web service worker alone cannot guarantee uninterrupted audio after the Android host is suspended or killed.
 - [ ] After native media service work, verify lock-screen controls, notification, audio focus, headset/Bluetooth controls, and transitions across surah boundaries on real Android devices.
+
+- [x] Reworked next-surah transition to wait until the next surah's first numbered ayah is present in the rendered page before starting playback.
+- [ ] Re-test the transition from Al-Baqarah 2:286 to Aal-e-Imran 3:1 on the installed Google Play app after a new build is installed.
+- [ ] Test several later surah boundaries and the final An-Nas stop behavior.
