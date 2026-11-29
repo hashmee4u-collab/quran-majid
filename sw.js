@@ -19,6 +19,17 @@ self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET')return;
   const url=new URL(request.url);
+  // Serve ayah audio from the user's downloaded audio cache when available.
+  const audioPrefix='https://cdn.islamic.network/quran/audio/128/ar.alafasy-2/';
+  if(request.url.startsWith(audioPrefix)){
+    event.respondWith((async()=>{
+      const audioCache=await caches.open(AUDIO_CACHE);
+      const saved=await audioCache.match(request);
+      if(saved)return saved;
+      try{return await fetch(request);}catch(e){return new Response('یہ آڈیو آف لائن محفوظ نہیں ہے۔',{status:503,statusText:'Audio not cached'});}
+    })());
+    return;
+  }
   if(url.origin!==self.location.origin)return;
   if(request.mode==='navigate'){
     event.respondWith((async()=>{
