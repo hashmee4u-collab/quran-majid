@@ -259,20 +259,31 @@ main {
         const button=tools.querySelector('#downloadSurahAudio');
         if(!('caches' in window)){status.textContent='آف لائن محفوظ کرنے کے لیے Chrome یا انسٹال شدہ ایپ استعمال کریں۔';return;}
         button.disabled=true;button.textContent='محفوظ ہو رہا ہے…';
+        let done=0, failureMessage='';
         try{
-          const cache=await caches.open(cacheName);let done=0;
+          const cache=await caches.open(cacheName);
           for(let i=0;i<audioNumbers.length;i++){
             const url='https://cdn.islamic.network/quran/audio/128/ar.alafasy-2/'+audioNumbers[i]+'.mp3';
             if(!await cache.match(url)){
-              const response=await fetch(url);
-              if(!response.ok)throw new Error('آڈیو سرور سے جواب نہیں ملا (آیت '+(i+1)+')');
-              await cache.put(url,response.clone());
+              const response=await fetch(url,{mode:'cors',cache:'no-store'});
+              if(!response.ok)throw new Error('آڈیو سرور نے HTTP '+response.status+' جواب دیا (آیت '+(i+1)+')');
+              if(response.type==='opaque')throw new Error('آڈیو سرور نے محفوظ کرنے کی اجازت نہیں دی (CORS)');
+              const blob=await response.blob();
+              if(!blob.size)throw new Error('آڈیو فائل خالی موصول ہوئی (آیت '+(i+1)+')');
+              await cache.put(url,new Response(blob,{status:200,headers:response.headers}));
             }
-            done++;status.textContent='آڈیو محفوظ ہو رہی ہے: '+done+' / '+audioNumbers.length+' آیات';
+            done++;
+            status.textContent='آڈیو محفوظ ہو رہی ہے: '+done+' / '+audioNumbers.length+' آیات';
           }
-          status.textContent='✓ مکمل! اس سورت کی آڈیو اب انٹرنیٹ کے بغیر بھی چلے گی۔';
-        }catch(e){status.textContent='ڈاؤن لوڈ مکمل نہیں ہوا: '+(e.message||'اسٹوریج یا انٹرنیٹ کا مسئلہ')+'۔ دوبارہ کوشش کریں۔';}
-        finally{button.disabled=false;button.textContent='⬇ آڈیو محفوظ کریں';await updateAudioStatus();}
+        }catch(e){
+          failureMessage='ڈاؤن لوڈ رک گیا ('+done+' / '+audioNumbers.length+'): '+(e.message||'انٹرنیٹ، سرور یا اسٹوریج کا مسئلہ')+'۔ انٹرنیٹ چیک کرکے دوبارہ کوشش کریں۔';
+        }finally{
+          button.disabled=false;
+          button.textContent='⬇ آڈیو محفوظ کریں';
+          await updateAudioStatus();
+          if(failureMessage)status.textContent=failureMessage;
+          else status.textContent='✓ مکمل! '+done+' آیات کی آڈیو آف لائن محفوظ ہوگئی ہے۔';
+        }
       });
       tools.querySelector('#deleteSurahAudio').addEventListener('click',async()=>{
         try{
