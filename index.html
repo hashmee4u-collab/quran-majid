@@ -397,19 +397,32 @@ window.playAyah=function(el,num){
     const currentSurah=Number(el.id.split('-')[1]);
     if(currentSurah<114 && typeof window.openSurah==='function'){
       const nextSurah=currentSurah+1;
-      Promise.resolve(window.openSurah(nextSurah)).then(()=>{
-        const startNext=()=>{
-          const first=document.querySelector('#ayahs .ayah[data-audio-number]');
-          if(first){
-            localStorage.setItem('lastRead',JSON.stringify({
-              s:nextSurah,
-              a:Number(first.id.split('-')[2])
-            }));
-            window.playAyah(first,Number(first.dataset.audioNumber));
-          }
-        };
-        requestAnimationFrame(()=>setTimeout(startNext,120));
-      }).catch(()=>{if('mediaSession' in navigator)try{navigator.mediaSession.playbackState='none';}catch(e){}});
+      try{
+        // openSurah renders synchronously; the home-panel wrapper may return
+        // a Promise. Support both forms and wait until the correct surah DOM exists.
+        Promise.resolve(window.openSurah(nextSurah)).then(()=>{
+          let attempts=0;
+          const startNext=()=>{
+            const first=document.querySelector('#ayahs .ayah[data-audio-number]');
+            if(first && first.id.startsWith('a-'+nextSurah+'-')){
+              localStorage.setItem('lastRead',JSON.stringify({
+                s:nextSurah,
+                a:Number(first.id.split('-')[2])
+              }));
+              window.playAyah(first,Number(first.dataset.audioNumber));
+              return;
+            }
+            attempts++;
+            if(attempts<30){setTimeout(startNext,100);return;}
+            if('mediaSession' in navigator)try{navigator.mediaSession.playbackState='none';}catch(e){}
+          };
+          requestAnimationFrame(startNext);
+        }).catch(()=>{
+          if('mediaSession' in navigator)try{navigator.mediaSession.playbackState='none';}catch(e){}
+        });
+      }catch(e){
+        if('mediaSession' in navigator)try{navigator.mediaSession.playbackState='none';}catch(x){}
+      }
     }else if('mediaSession' in navigator){
       try{navigator.mediaSession.playbackState='none';}catch(e){}
     }
