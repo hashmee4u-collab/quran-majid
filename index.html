@@ -320,19 +320,62 @@ window.playAyah=function(el,num){
     player=document.createElement('audio');
     player.id='qAudio';
     player.controls=true;
+    player.preload='auto';
+    player.setAttribute('playsinline','');
     player.className='audioBar';
     document.getElementById('ayahs').prepend(player);
   }
 
   const rows=[...document.querySelectorAll('.ayah[data-audio-number]')];
+  window.__quranAudioRows=rows;
+  window.__quranCurrentAudioRow=el;
 
   function highlight(row){
     document.querySelectorAll('.ayah').forEach(x=>x.style.outline='');
     row.style.outline='2px solid var(--gold)';
     row.scrollIntoView({behavior:'smooth',block:'center'});
   }
+  function setLockScreenInfo(row){
+    if(!('mediaSession' in navigator))return;
+    const parts=row.id.split('-');
+    const surahNo=Number(parts[1]), ayahNo=Number(parts[2]);
+    const surahName=(typeof names!=='undefined'&&names[surahNo])?names[surahNo]:'قرآن کریم';
+    try{
+      if('MediaMetadata' in window){
+        navigator.mediaSession.metadata=new MediaMetadata({
+          title:'آیت '+ayahNo,
+          artist:'قرآن کریم',
+          album:'سورۃ '+surahName
+        });
+      }
+      navigator.mediaSession.playbackState='playing';
+    }catch(e){}
+  }
+  function playAdjacent(direction){
+    const list=window.__quranAudioRows||[];
+    const current=window.__quranCurrentAudioRow;
+    const index=list.indexOf(current);
+    const next=list[index+direction];
+    if(next)window.playAyah(next,Number(next.dataset.audioNumber));
+  }
+  if('mediaSession' in navigator && !window.__quranMediaActionsSet){
+    try{
+      navigator.mediaSession.setActionHandler('play',()=>player.play().catch(()=>{}));
+      navigator.mediaSession.setActionHandler('pause',()=>player.pause());
+      navigator.mediaSession.setActionHandler('nexttrack',()=>playAdjacent(1));
+      navigator.mediaSession.setActionHandler('previoustrack',()=>playAdjacent(-1));
+      window.__quranMediaActionsSet=true;
+    }catch(e){}
+  }
+  if(!player.__quranSessionEvents){
+    player.addEventListener('play',()=>{if('mediaSession' in navigator)try{navigator.mediaSession.playbackState='playing';}catch(e){}});
+    player.addEventListener('pause',()=>{if('mediaSession' in navigator)try{navigator.mediaSession.playbackState='paused';}catch(e){}});
+    player.addEventListener('error',()=>{if('mediaSession' in navigator)try{navigator.mediaSession.playbackState='none';}catch(e){}});
+    player.__quranSessionEvents=true;
+  }
 
   highlight(el);
+  setLockScreenInfo(el);
   player.onended=function(){
     const index=rows.indexOf(el);
     const next=rows[index+1];
@@ -342,6 +385,8 @@ window.playAyah=function(el,num){
         a:Number(next.id.split('-')[2])
       }));
       window.playAyah(next,Number(next.dataset.audioNumber));
+    }else if('mediaSession' in navigator){
+      try{navigator.mediaSession.playbackState='none';}catch(e){}
     }
   };
 
@@ -354,7 +399,10 @@ window.playAyah=function(el,num){
       if(saved){window.__iqraAudioObjectUrl=URL.createObjectURL(await saved.blob());player.src=window.__iqraAudioObjectUrl;}
       else player.src=audioUrl;
       await player.play();
-    }catch(e){alert('تلاوت چلانے کے لیے دوبارہ Play دبائیں۔');}
+    }catch(e){
+      if('mediaSession' in navigator)try{navigator.mediaSession.playbackState='none';}catch(x){}
+      alert('تلاوت چلانے کے لیے دوبارہ Play دبائیں۔');
+    }
   })();
 };
 
