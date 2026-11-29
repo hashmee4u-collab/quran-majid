@@ -67,3 +67,9 @@
 - [x] Add Media Session metadata and lock-screen play/pause/next/previous controls to the Quran audio player.
 - [ ] Test continuous long-surah playback on Android with screen locked for at least 30-60 minutes.
 - [ ] If Android still stops playback, check battery optimization / background activity restrictions for Chrome or the installed PWA; do not claim guaranteed playback when the OS force-stops the app.
+
+- [x] Keep the Quran audio element outside the replaceable ayah list so rendering another surah does not remove the active player.
+- [x] Add automatic transition from the final ayah of a surah to the first ayah of the next surah, continuing through Surah An-Nas.
+- [ ] Verify ayah audio numbering and transitions at surah boundaries against a trusted recitation source, especially Al-Fatiha and At-Tawbah.
+- [ ] Test the installed Google Play Android app with screen locked and battery saver disabled; Android may still stop background work if the OS force-stops/restricts the app.
+- [ ] Confirm whether the Play Store build is a Trusted Web Activity wrapper or another Android shell; if needed, implement native Android foreground media playback in the app wrapper for stronger background reliability.
