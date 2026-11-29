@@ -63,3 +63,7 @@
 - [ ] Re-check the corrected ayah in app display, audio alignment, ayah numbering, and IndoPak font.
 - [ ] Mark a surah as "proofread" only after all reported points are resolved and the reviewer confirms the complete surah was checked.
 - [ ] Repeat the same workflow surah-by-surah with additional Qaris and Huffaz; keep a per-surah status register.
+
+- [x] Add Media Session metadata and lock-screen play/pause/next/previous controls to the Quran audio player.
+- [ ] Test continuous long-surah playback on Android with screen locked for at least 30-60 minutes.
+- [ ] If Android still stops playback, check battery optimization / background activity restrictions for Chrome or the installed PWA; do not claim guaranteed playback when the OS force-stops the app.
