@@ -322,9 +322,14 @@ window.playAyah=function(el,num){
     player.controls=true;
     player.preload='auto';
     player.setAttribute('playsinline','');
+    player.setAttribute('webkit-playsinline','');
     player.className='audioBar';
-    document.getElementById('ayahs').prepend(player);
   }
+  // Keep the same audio element outside the ayah list so opening the next
+  // surah does not destroy playback or interrupt the media session.
+  const reader=document.getElementById('reader');
+  const ayahBox=document.getElementById('ayahs');
+  if(reader && ayahBox && player.parentElement!==reader) reader.insertBefore(player,ayahBox);
 
   const rows=[...document.querySelectorAll('.ayah[data-audio-number]')];
   window.__quranAudioRows=rows;
@@ -385,6 +390,26 @@ window.playAyah=function(el,num){
         a:Number(next.id.split('-')[2])
       }));
       window.playAyah(next,Number(next.dataset.audioNumber));
+      return;
+    }
+    // At the end of a surah, load the next surah and continue from its
+    // first numbered ayah. The audio element remains attached to #reader.
+    const currentSurah=Number(el.id.split('-')[1]);
+    if(currentSurah<114 && typeof window.openSurah==='function'){
+      const nextSurah=currentSurah+1;
+      Promise.resolve(window.openSurah(nextSurah)).then(()=>{
+        const startNext=()=>{
+          const first=document.querySelector('#ayahs .ayah[data-audio-number]');
+          if(first){
+            localStorage.setItem('lastRead',JSON.stringify({
+              s:nextSurah,
+              a:Number(first.id.split('-')[2])
+            }));
+            window.playAyah(first,Number(first.dataset.audioNumber));
+          }
+        };
+        requestAnimationFrame(()=>setTimeout(startNext,120));
+      }).catch(()=>{if('mediaSession' in navigator)try{navigator.mediaSession.playbackState='none';}catch(e){}});
     }else if('mediaSession' in navigator){
       try{navigator.mediaSession.playbackState='none';}catch(e){}
     }
