@@ -51,3 +51,15 @@
 - Current embedded data is labeled `quran-simple.txt`. It must be compared with a trusted source before correcting diacritics or adding marks.
 - Tanzil offers verified Quran text and metadata, including optional pause and sajdah signs. If used, keep the text verbatim and follow Tanzil's attribution/link and no-modification terms: https://tanzil.net/download/
 - Never silently alter Quran text. Keep a checksum and a documented source/version for any adopted text dataset.
+
+
+## Human proofreading workflow (agreed 29 November 2026)
+- [ ] Receive each surah proofread by a qualified Qari/Hafiz, beginning with Surah Al-Baqarah.
+- [ ] Ask the reviewer to report surah name, ayah number, exact current text, exact corrected text, and the type of issue (letter/harakah/waqf/sajdah/other).
+- [ ] Keep the reviewer's original marked-up document or scan as evidence; do not rely only on typed summaries where the mark is unclear.
+- [ ] Record reviewer name/qualification and review date with the surah review log.
+- [ ] Compare each correction against the approved Mushaf edition and a second reviewer where a Quranic text difference is uncertain.
+- [ ] Apply approved corrections only to the relevant source data; never bulk replace or normalize Quran text.
+- [ ] Re-check the corrected ayah in app display, audio alignment, ayah numbering, and IndoPak font.
+- [ ] Mark a surah as "proofread" only after all reported points are resolved and the reviewer confirms the complete surah was checked.
+- [ ] Repeat the same workflow surah-by-surah with additional Qaris and Huffaz; keep a per-surah status register.
