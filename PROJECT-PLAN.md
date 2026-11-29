@@ -73,3 +73,10 @@
 - [ ] Verify ayah audio numbering and transitions at surah boundaries against a trusted recitation source, especially Al-Fatiha and At-Tawbah.
 - [ ] Test the installed Google Play Android app with screen locked and battery saver disabled; Android may still stop background work if the OS force-stops/restricts the app.
 - [ ] Confirm whether the Play Store build is a Trusted Web Activity wrapper or another Android shell; if needed, implement native Android foreground media playback in the app wrapper for stronger background reliability.
+
+## Android background audio architecture finding (29 November 2026)
+- [x] Reviewed the active `manifest.json`: it declares a standalone web app with scope and start URL under `/quran-majid/`.
+- [x] Reviewed the repository root: it contains the PWA web files and manifest, but no Android application source project or foreground media service.
+- [ ] Test whether enabling Iqra92's Android "Allow background activity" setting resolves the observed screen-off interruption.
+- [ ] If playback still stops, inspect the Google Play package build pipeline / Trusted Web Activity wrapper and add a native Android foreground media playback service (Media3/MediaSession) in that Android project; a web service worker alone cannot guarantee uninterrupted audio after the Android host is suspended or killed.
+- [ ] After native media service work, verify lock-screen controls, notification, audio focus, headset/Bluetooth controls, and transitions across surah boundaries on real Android devices.
