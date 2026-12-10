@@ -1,8 +1,24 @@
-const CACHE_VERSION='iqra92-shell-v3';
+const CACHE_VERSION='iqra92-shell-v4';
 const AUDIO_CACHE='iqra92-quran-audio-v1';
 const ADHAN_CACHE='iqra92-adhan-audio-v1';
 const ADHAN_URL='https://www.muwatta.com/da/audio/adhan_makkah.mp3';
-const CORE=['./','./index.html','./manifest.json','./digital-khatt-indopak.otf'];
+const CORE=['./','./index.html','./manifest.json','./digital-khatt-indopak.otf','./adhan-offline.js'];
+async function addAdhanOfflineControl(response){
+  if(!response||!response.ok)return response;
+  try{
+    let html=await response.text();
+    const marker='<script src="./adhan-offline.js"></script>';
+    if(!html.includes(marker)){
+      const tag='<script src="./adhan-offline.js"></script>';
+      html=html.includes('</body>')?html.replace('</body>',tag+'</body>'):html+tag;
+    }
+    const headers=new Headers(response.headers);
+    headers.delete('content-length');
+    headers.delete('content-encoding');
+    headers.set('content-type','text/html; charset=utf-8');
+    return new Response(html,{status:response.status,statusText:response.statusText,headers});
+  }catch(e){return response;}
+}
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE_VERSION);
@@ -21,7 +37,6 @@ self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET')return;
   const url=new URL(request.url);
-  // Serve the Makkah Adhan from local cache after the user explicitly saves it.
   if(url.href===ADHAN_URL){
     event.respondWith((async()=>{
       const cache=await caches.open(ADHAN_CACHE);
@@ -37,9 +52,10 @@ self.addEventListener('fetch',event=>{
       try{
         const response=await fetch(request);
         if(response.ok){const cache=await caches.open(CACHE_VERSION);cache.put(new URL('./index.html',self.registration.scope),response.clone());}
-        return response;
+        return await addAdhanOfflineControl(response);
       }catch(e){
-        return (await caches.match(request))||(await caches.match(new URL('./index.html',self.registration.scope)))||Response.error();
+        const cached=(await caches.match(request))||(await caches.match(new URL('./index.html',self.registration.scope)));
+        return cached?await addAdhanOfflineControl(cached):Response.error();
       }
     })());
     return;
