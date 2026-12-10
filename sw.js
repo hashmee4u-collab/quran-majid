@@ -1,5 +1,7 @@
-const CACHE_VERSION='iqra92-shell-v2';
+const CACHE_VERSION='iqra92-shell-v3';
 const AUDIO_CACHE='iqra92-quran-audio-v1';
+const ADHAN_CACHE='iqra92-adhan-audio-v1';
+const ADHAN_URL='https://www.muwatta.com/da/audio/adhan_makkah.mp3';
 const CORE=['./','./index.html','./manifest.json','./digital-khatt-indopak.otf'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
@@ -19,6 +21,16 @@ self.addEventListener('fetch',event=>{
   const request=event.request;
   if(request.method!=='GET')return;
   const url=new URL(request.url);
+  // Serve the Makkah Adhan from local cache after the user explicitly saves it.
+  if(url.href===ADHAN_URL){
+    event.respondWith((async()=>{
+      const cache=await caches.open(ADHAN_CACHE);
+      const saved=await cache.match(ADHAN_URL);
+      if(saved)return saved;
+      try{return await fetch(request);}catch(e){return Response.error();}
+    })());
+    return;
+  }
   if(url.origin!==self.location.origin)return;
   if(request.mode==='navigate'){
     event.respondWith((async()=>{
