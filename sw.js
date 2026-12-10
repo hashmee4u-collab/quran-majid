@@ -1,4 +1,4 @@
-const CACHE_VERSION='iqra92-shell-v4';
+const CACHE_VERSION='iqra92-shell-v5';
 const AUDIO_CACHE='iqra92-quran-audio-v1';
 const ADHAN_CACHE='iqra92-adhan-audio-v1';
 const ADHAN_URL='https://www.muwatta.com/da/audio/adhan_makkah.mp3';
