@@ -21,6 +21,8 @@
     const language=document.getElementById('iqra92LanguageSelect');
     function labels(){
       const en=language&&language.value==='en';
+      const description=test.nextElementSibling;
+      if(description&&description.classList.contains('meta'))description.textContent=en?'Adhan audio: Makkah recording — save once, then listen offline.':'اذان کی آڈیو: مکہ مکرمہ کی ریکارڈنگ — ایک بار محفوظ کریں، پھر آف لائن سنیں۔';
       button.textContent=en?'⬇ Save Adhan for offline use':'⬇ اذان آف لائن محفوظ کریں';
       status.textContent=en?'Press the button to save Adhan for offline use.':'آف لائن محفوظ کرنے کے لیے بٹن دبائیں۔';
     }
