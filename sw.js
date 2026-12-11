@@ -1,74 +1,9 @@
-const CACHE_VERSION='iqra92-shell-v5';
+const CACHE_VERSION='iqra92-shell-v11';
 const AUDIO_CACHE='iqra92-quran-audio-v1';
-const ADHAN_CACHE='iqra92-adhan-audio-v1';
-const ADHAN_URL='https://www.muwatta.com/da/audio/adhan_makkah.mp3';
+const ADHAN_CACHE='iqra92-adhan-audio-v3';
+const ADHAN_URL=new URL('./adhan_makkah_clean.mp3',self.registration.scope).href;
 const CORE=['./','./index.html','./manifest.json','./digital-khatt-indopak.otf','./adhan-offline.js'];
-async function addAdhanOfflineControl(response){
-  if(!response||!response.ok)return response;
-  try{
-    let html=await response.text();
-    const marker='<script src="./adhan-offline.js"></script>';
-    if(!html.includes(marker)){
-      const tag='<script src="./adhan-offline.js"></script>';
-      html=html.includes('</body>')?html.replace('</body>',tag+'</body>'):html+tag;
-    }
-    const headers=new Headers(response.headers);
-    headers.delete('content-length');
-    headers.delete('content-encoding');
-    headers.set('content-type','text/html; charset=utf-8');
-    return new Response(html,{status:response.status,statusText:response.statusText,headers});
-  }catch(e){return response;}
-}
-self.addEventListener('install',event=>{
-  event.waitUntil((async()=>{
-    const cache=await caches.open(CACHE_VERSION);
-    for(const path of CORE){try{await cache.add(new Request(new URL(path,self.registration.scope),{cache:'reload'}));}catch(e){}}
-    self.skipWaiting();
-  })());
-});
-self.addEventListener('activate',event=>{
-  event.waitUntil((async()=>{
-    const keys=await caches.keys();
-    await Promise.all(keys.filter(key=>key.startsWith('iqra92-shell-')&&key!==CACHE_VERSION).map(key=>caches.delete(key)));
-    await self.clients.claim();
-  })());
-});
-self.addEventListener('fetch',event=>{
-  const request=event.request;
-  if(request.method!=='GET')return;
-  const url=new URL(request.url);
-  if(url.href===ADHAN_URL){
-    event.respondWith((async()=>{
-      const cache=await caches.open(ADHAN_CACHE);
-      const saved=await cache.match(ADHAN_URL);
-      if(saved)return saved;
-      try{return await fetch(request);}catch(e){return Response.error();}
-    })());
-    return;
-  }
-  if(url.origin!==self.location.origin)return;
-  if(request.mode==='navigate'){
-    event.respondWith((async()=>{
-      try{
-        const response=await fetch(request);
-        if(response.ok){const cache=await caches.open(CACHE_VERSION);cache.put(new URL('./index.html',self.registration.scope),response.clone());}
-        return await addAdhanOfflineControl(response);
-      }catch(e){
-        const cached=(await caches.match(request))||(await caches.match(new URL('./index.html',self.registration.scope)));
-        return cached?await addAdhanOfflineControl(cached):Response.error();
-      }
-    })());
-    return;
-  }
-  event.respondWith((async()=>{
-    const cached=await caches.match(request);
-    if(cached)return cached;
-    try{
-      const response=await fetch(request);
-      if(response.ok&&['style','script','font','image'].includes(request.destination)){
-        const cache=await caches.open(CACHE_VERSION);cache.put(request,response.clone());
-      }
-      return response;
-    }catch(e){return Response.error();}
-  })());
-});
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE_VERSION);for(const path of CORE){try{await cache.add(new Request(new URL(path,self.registration.scope),{cache:'reload'}));}catch(e){if(path==='./index.html'||path==='./adhan-offline.js')throw e;}}try{const ac=await caches.open(ADHAN_CACHE);if(!await ac.match(ADHAN_URL))await ac.add(new Request(ADHAN_URL,{cache:'reload'}));}catch(e){}await self.skipWaiting();})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('iqra92-shell-')&&k!==CACHE_VERSION).map(k=>caches.delete(k)));await self.clients.claim();})()));
+async function adhan(request){const cache=await caches.open(ADHAN_CACHE);const saved=await cache.match(ADHAN_URL);if(!saved)return fetch(request);const range=request.headers.get('range');if(!range)return saved;const blob=await saved.blob(),size=blob.size,m=/^bytes=(\d*)-(\d*)$/.exec(range);let start,end;if(m&&(m[1]||m[2])){start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]));end=m[1]&&m[2]?Math.min(size-1,Number(m[2])):size-1;}if(!m||!Number.isSafeInteger(start)||start<0||start>=size||end<start)return new Response(null,{status:416,headers:{'Content-Range':`bytes */${size}`}});return new Response(blob.slice(start,end+1),{status:206,headers:{'Content-Type':'audio/mpeg','Content-Range':`bytes ${start}-${end}/${size}`,'Content-Length':String(end-start+1),'Accept-Ranges':'bytes'}});}
+self.addEventListener('fetch',event=>{const request=event.request;if(request.method!=='GET')return;const url=new URL(request.url);if(url.href===ADHAN_URL){event.respondWith(adhan(request));return;}if(url.origin!==self.location.origin)return;if(request.mode==='navigate'){event.respondWith((async()=>{try{const response=await fetch(request);if(response.ok){const cache=await caches.open(CACHE_VERSION);await cache.put(new URL('./index.html',self.registration.scope),response.clone());}return response;}catch{return (await caches.match(request))||(await caches.match(new URL('./index.html',self.registration.scope)))||Response.error();}})());return;}event.respondWith((async()=>{const cached=await caches.match(request);if(cached)return cached;try{const response=await fetch(request);if(response.ok&&['style','script','font','image'].includes(request.destination)){const cache=await caches.open(CACHE_VERSION);await cache.put(request,response.clone());}return response;}catch{return Response.error();}})());});

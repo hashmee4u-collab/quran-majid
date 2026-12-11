@@ -1,64 +1,22 @@
-// Iqra92: one-time offline download for the Makkah Adhan.
 (function(){
-  'use strict';
-  const ADHAN_URL='https://www.muwatta.com/da/audio/adhan_makkah.mp3';
-  const CACHE_NAME='iqra92-adhan-audio-v1';
-  function init(){
-    const test=document.getElementById('testAdhanButton');
-    const section=test&&test.closest('.settingsGroup');
-    if(!section||section.querySelector('#downloadAdhanButton'))return;
-    const button=document.createElement('button');
-    button.type='button';
-    button.id='downloadAdhanButton';
-    button.className='btn';
-    button.style.cssText='display:block;width:100%;margin-top:8px';
-    const status=document.createElement('div');
-    status.id='adhanOfflineStatus';
-    status.className='meta';
-    status.style.cssText='margin-top:6px;text-align:center';
-    test.insertAdjacentElement('afterend',button);
-    button.insertAdjacentElement('afterend',status);
-    const language=document.getElementById('iqra92LanguageSelect');
-    function labels(){
-      const en=language&&language.value==='en';
-      const description=test.nextElementSibling;
-      if(description&&description.classList.contains('meta'))description.textContent=en?'Adhan audio: Makkah recording — save once, then listen offline.':'اذان کی آڈیو: مکہ مکرمہ کی ریکارڈنگ — ایک بار محفوظ کریں، پھر آف لائن سنیں۔';
-      button.textContent=en?'⬇ Save Adhan for offline use':'⬇ اذان آف لائن محفوظ کریں';
-      status.textContent=en?'Press the button to save Adhan for offline use.':'آف لائن محفوظ کرنے کے لیے بٹن دبائیں۔';
-    }
-    async function refresh(){
-      try{
-        const cache=await caches.open(CACHE_NAME);
-        const saved=await cache.match(ADHAN_URL);
-        if(saved)status.textContent=(language&&language.value==='en')?'✓ Makkah Adhan is saved on this phone.':'✓ مکہ مکرمہ کی اذان اس فون میں محفوظ ہے۔';
-      }catch(e){}
-    }
-    button.addEventListener('click',async()=>{
-      if(button.disabled)return;
-      button.disabled=true;
-      const en=language&&language.value==='en';
-      button.textContent=en?'Downloading Adhan…':'اذان ڈاؤن لوڈ ہو رہی ہے…';
-      status.textContent=en?'Downloading the Makkah Adhan. Please wait.':'مکہ مکرمہ کی اذان محفوظ کی جا رہی ہے؛ براہِ کرم انتظار کریں۔';
-      try{
-        if(!window.isSecureContext||!('caches' in window))throw new Error(en?'Open the app over HTTPS to save audio offline.':'آف لائن محفوظ کرنے کے لیے ایپ HTTPS پر کھولیں۔');
-        const response=await fetch(ADHAN_URL,{mode:'no-cors',cache:'reload',credentials:'omit'});
-        if(response.type!=='opaque'&&!response.ok)throw new Error(en?'The audio server did not provide the file.':'آڈیو سرور سے فائل حاصل نہیں ہو سکی۔');
-        const cache=await caches.open(CACHE_NAME);
-        await cache.put(ADHAN_URL,response.clone());
-        if(!await cache.match(ADHAN_URL))throw new Error(en?'Could not verify the saved audio.':'آڈیو محفوظ ہونے کی تصدیق نہیں ہو سکی۔');
-        status.textContent=en?'✓ Makkah Adhan saved on this phone. Reopen the app once, then it can play without internet.':'✓ مکہ مکرمہ کی اذان اس فون میں محفوظ ہو گئی۔ ایپ ایک بار دوبارہ کھولیں؛ پھر انٹرنیٹ کے بغیر بھی چلے گی۔';
-      }catch(e){
-        status.textContent=e&&e.message?e.message:(en?'Adhan could not be saved. Check your internet connection.':'اذان محفوظ نہیں ہو سکی؛ انٹرنیٹ کنکشن چیک کریں۔');
-      }finally{
-        button.disabled=false;
-        labels();
-        refresh();
-      }
-    });
-    if(language)language.addEventListener('change',labels);
-    labels();
-    refresh();
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
-  else init();
+'use strict';
+const url=new URL('./adhan_makkah_clean.mp3',document.baseURI).href, cacheName='iqra92-adhan-audio-v3', key='iqra92_adhan_speed';
+window.iqra92AdhanSpeed=()=>{try{const n=Number(localStorage.getItem(key));return [0.95,1,1.05].includes(n)?n:1;}catch{return 1;}};
+function init(){
+ const test=document.getElementById('testAdhanButton');if(!test||document.getElementById('downloadAdhanButton'))return;
+ const lang=document.getElementById('iqra92LanguageSelect');
+ const wrap=document.createElement('div');wrap.style.marginTop='8px';
+ const label=document.createElement('label'), select=document.createElement('select');select.id='adhanSpeed';label.htmlFor=select.id;
+ const button=document.createElement('button');button.type='button';button.id='downloadAdhanButton';button.className='btn';button.style.cssText='display:block;width:100%;margin-top:8px';
+ const status=document.createElement('div');status.className='meta';status.setAttribute('role','status');
+ wrap.append(label,select,button,status);const desc=test.nextElementSibling;(desc?.classList.contains('meta')?desc:test).after(wrap);
+ const words={ur:['اذان کی رفتار','آہستہ','اصل رفتار','تیز','اذان آف لائن محفوظ کریں','اذان محفوظ ہے','اذان محفوظ نہیں ہو سکی','محفوظ ہو رہی ہے…'],en:['Adhan speed','Slow','Normal','Fast','Save Adhan offline','Adhan saved offline','Could not save Adhan','Saving…'],nl:['Adhansnelheid','Langzaam','Normaal','Snel','Adhan offline opslaan','Adhan offline opgeslagen','Opslaan mislukt','Opslaan…']};
+ let state=0; const localFile=location.protocol==='file:'; const localMessage={ur:'اذان مقامی فولڈر میں موجود ہے؛ آف لائن سننے کے لیے Listen دبائیں۔',en:'Local audio file: keep the MP3 beside index.html and use Listen to Adhan offline.',nl:'Lokaal audiobestand: bewaar de MP3 naast index.html en luister offline.'};function w(){let l=lang?.value;if(l==='auto')l=navigator.language.slice(0,2);return words[l]||words.ur;}
+ function render(){const a=w();label.textContent=a[0]+' ';select.replaceChildren();[0.95,1,1.05].forEach((n,i)=>select.add(new Option(a[i+1]+' ('+n.toFixed(2)+'x)',String(n))));select.value=String(window.iqra92AdhanSpeed());button.textContent=a[4];status.textContent=localFile?(localMessage[lang?.value]||localMessage.en):(state?a[state]:''); if(localFile)button.disabled=true;}
+ select.onchange=()=>{const n=Number(select.value);localStorage.setItem(key,String(n));if(window.iqra92CurrentAdhan)window.iqra92CurrentAdhan.playbackRate=n;};
+ async function refresh(){try{if(await (await caches.open(cacheName)).match(url)){state=5;render();}}catch{}}
+ button.onclick=async()=>{button.disabled=true;state=7;render();try{const r=await fetch(url,{cache:'reload'});if(!r.ok||r.status!==200)throw Error('audio');await (await caches.open(cacheName)).put(url,r);state=5;}catch{state=6;}finally{button.disabled=false;render();}};
+ lang?.addEventListener('change',render);render();if(!localFile)refresh();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
