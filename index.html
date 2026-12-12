@@ -277,6 +277,7 @@ html[lang="ur"] #prayerTimes.prayerRows .prayerLine {direction:rtl}
     <button type="button" class="btn" id="openBookmarks">🔖 میرے بک مارکس</button>
     <button type="button" class="btn" id="openLastRead">📍 آخری پڑھی ہوئی آیت</button>
     <div class="menuNote" id="quran16Status" translate="no">📖 16 لائن قرآن پاک — کام جاری ہے</div>
+    <button class="btn" type="button" id="openIqraQaida" translate="no">📗 اقراء ۹۲ قاعدہ</button>
     <div class="menuNote" id="quran13UnderConstruction" translate="no">📘 13 لائن قرآن پاک — کام جاری ہے<br>یہ حصہ تیاری کے مراحل میں ہے، فی الحال دستیاب نہیں۔</div>
   </div>
 </section>
@@ -850,11 +851,11 @@ window.playAyah=function(el,num){
  const prayerNames=[['فجر','Fajr'],['ظہر','Dhuhr'],['عصر','Asr'],['مغرب','Maghrib'],['عشاء','Isha']];
  const adhanLabels={Fajr:'فجر',Dhuhr:'ظہر',Asr:'عصر',Maghrib:'مغرب',Isha:'عشاء'};
  const adhanAudioUrls={
-  Fajr:'./adhan_makkah_clean.mp3',
-  Dhuhr:'./adhan_makkah_clean.mp3',
-  Asr:'./adhan_makkah_clean.mp3',
-  Maghrib:'./adhan_makkah_clean.mp3',
-  Isha:'./adhan_makkah_clean.mp3'
+  Fajr:'./adhan_alrajhi_2026-12-12_1.5x.mp3',
+  Dhuhr:'./adhan_alrajhi_2026-12-12_1.5x.mp3',
+  Asr:'./adhan_alrajhi_2026-12-12_1.5x.mp3',
+  Maghrib:'./adhan_alrajhi_2026-12-12_1.5x.mp3',
+  Isha:'./adhan_alrajhi_2026-12-12_1.5x.mp3'
  };
  let currentAdhanAudio=null;
  function adhanEnabled(key){return localStorage.getItem('iqra92_adhan_'+key)!=='off';}
@@ -1367,5 +1368,7 @@ html[lang="ur"] #prayerTimes .prayerLine>b{grid-column:1!important;justify-self:
 html[lang="ur"] #prayerTimes .prayerLine>time{grid-column:2!important;justify-self:end!important;direction:ltr!important;white-space:nowrap!important}
 html[lang="ur"] #prayerTimes .prayerLine>.adhanToggle{grid-column:3!important;justify-self:end!important}
 html[lang="ur"] :is(.folderHead,.privatePrayerToggle) > :last-child{flex-shrink:0}
-</style></body></html>
+</style><div id="iqraQaidaOverlay" role="dialog" aria-modal="true" style="display:none;position:fixed;inset:0;z-index:11000;background:white;flex-direction:column"><button type="button" id="closeIqraQaida" class="btn" style="flex:none;margin:6px">← واپس / Back</button><iframe id="iqraQaidaFrame" title="Iqra 92 Qaida" style="flex:1;width:100%;border:0;min-height:0"></iframe></div>
+<script>(function(){const b=document.getElementById('openIqraQaida'),o=document.getElementById('iqraQaidaOverlay'),f=document.getElementById('iqraQaidaFrame'),l=document.getElementById('iqra92LanguageSelect');let oldOverflow='';function label(){const v=l?.value==='auto'?navigator.language.slice(0,2):l?.value;b.textContent=v==='en'?'📗 Iqra 92 Qaida':v==='nl'?'📗 Iqra 92 Qaida':'📗 اقراء ۹۲ قاعدہ';}l?.addEventListener('change',label);label();b.onclick=()=>{oldOverflow=document.body.style.overflow;document.body.style.overflow='hidden';f.src='./Iqra92_Qaida/index.html';o.style.display='flex';};document.getElementById('closeIqraQaida').onclick=()=>{try{f.contentWindow.speechSynthesis.cancel()}catch(e){}f.src='about:blank';o.style.display='none';document.body.style.overflow=oldOverflow;};})();</script>
+</body></html>
 

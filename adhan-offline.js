@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const url=new URL('./adhan_makkah_clean.mp3',document.baseURI).href, cacheName='iqra92-adhan-audio-v3', key='iqra92_adhan_speed';
+const url=new URL('./adhan_alrajhi_2026-12-12_1.5x.mp3',document.baseURI).href, cacheName='iqra92-adhan-audio-v4', key='iqra92_adhan_speed_alrajhi';
 window.iqra92AdhanSpeed=()=>{try{const n=Number(localStorage.getItem(key));return [0.95,1,1.05].includes(n)?n:1;}catch{return 1;}};
 function init(){
  const test=document.getElementById('testAdhanButton');if(!test||document.getElementById('downloadAdhanButton'))return;
