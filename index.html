@@ -712,7 +712,7 @@ window.playAyah=function(el,num){
    const lang=selected==='auto'?(detected.startsWith('en')?'en':'ur'):selected;
    const locale=lang==='nl'?'nl-NL':lang==='ur'?'ur-PK':'en-GB';
    const label=lang==='ur'?'عیسوی تاریخ: ':lang==='nl'?'Gregoriaanse datum: ':'Gregorian date: ';
-   let formatted=new Intl.DateTimeFormat(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Amsterdam',calendar:'gregory',numberingSystem:lang==='ur'?'arab':'latn'}).format(now);
+   let formatted=new Intl.DateTimeFormat(locale,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Amsterdam',calendar:'gregory',numberingSystem:'latn'}).format(now);
    gd.textContent=label+formatted;
   }
   const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Amsterdam',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);const v={};parts.forEach(p=>v[p.type]=p.value);
@@ -728,7 +728,7 @@ window.playAyah=function(el,num){
    nl:['Moeharram','Safar','Rabi al-awwal','Rabi al-thani','Jumada al-awwal','Jumada al-thani','Rajab','Sha’ban','Ramadan','Shawwal','Dhoe al-qa’da','Dhoe al-hijja']
   };
   const monthName=(monthNames[lang]||monthNames.en)[Number(h.month)-1]||'Hijri month';
-  const dayText=lang==='ur'?urDigits(h.day):h.day, yearText=lang==='ur'?urDigits(h.year):h.year;
+  const dayText=h.day, yearText=h.year;
   const suffix=lang==='ur'?'ہجری':lang==='nl'?'AH':'AH';
   let text=`${dayText} ${monthName} ${yearText} ${suffix}`;
   hijri.textContent=text+(hijriOffset?(lang==='ur'?` (درستگی ${hijriOffset>0?'+':''}${urDigits(hijriOffset)} دن)`:` (adjustment ${hijriOffset>0?'+':''}${hijriOffset} day${Math.abs(hijriOffset)===1?'':'s'})`): '');
@@ -772,34 +772,37 @@ window.playAyah=function(el,num){
   parts.forEach(p=>v[p.type]=p.value);
   const today=new Date(Date.UTC(+v.year,+v.month-1,+v.day,12));
   const current=hijriParts(new Date(today.getTime()+hijriOffset*86400000));
-  let start=null;
-  for(let delta=-35;delta<=5;delta++){
-   const d=new Date(today.getTime()+delta*86400000), h=hijriParts(new Date(d.getTime()+hijriOffset*86400000));
-   if(h.year===current.year&&h.month===current.month&&h.day===1){start=d;break;}
-  }
-  if(!start){grid.textContent=tr.failed;return;}
-  const monthName=names[current.month-1]||'Hijri month';
-  const cells=[];
-  const weekdayOffset=start.getUTCDay(); // Sunday-first calendar
-  for(let i=0;i<weekdayOffset;i++)cells.push('<div aria-hidden="true"></div>');
-  for(let day=1;day<=30;day++){
-   const d=new Date(start.getTime()+(day-1)*86400000);
-   const h=hijriParts(new Date(d.getTime()+hijriOffset*86400000));
-   if(h.month!==current.month||h.year!==current.year)break;
-   const isToday=h.day===current.day;
-   // Show the Gregorian date as a secondary line. Write the month name only
-   // on Gregorian day 1; all following days show the number alone.
-   const gregDay=d.getUTCDate();
-   const gregLocale=lang==='nl'?'nl-NL':lang==='ur'?'ur-PK':'en-GB';
-   const gregMonth=new Intl.DateTimeFormat(gregLocale,{month:'short',timeZone:'UTC'}).format(d);
-   const gregLabel=gregDay===1?`1 ${gregMonth}`:String(gregDay);
-   cells.push(`<div aria-label="Hijri ${day}, Gregorian ${gregLabel}" style="border:1px solid var(--line);border-radius:8px;padding:7px 3px;text-align:center;min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;background:${isToday?'var(--soft)':'var(--card)'}"><b dir="ltr" style="font-size:16px;line-height:1.2">${day}</b><span dir="ltr" style="font-size:11px;line-height:1.2;opacity:.78">${gregLabel}</span></div>`);
-  }
+  const locale=lang==='ur'?'ur-PK':lang==='nl'?'nl-NL':'en-GB';
+  const ui=({ur:['عیسوی','اسلامی','پورا سال','آج','پچھلا','اگلا'],nl:['Gregoriaans','Islamitisch','Hele jaar','Vandaag','Vorige','Volgende'],en:['Gregorian','Hijri','Full year','Today','Previous','Next']})[lang]||['Gregorian','Hijri','Full year','Today','Previous','Next'];
+  const state=window.iqra92CalendarState||(window.iqra92CalendarState={mode:'h',year:current.year,month:current.month,all:false});
+  const dayMs=86400000;
+  const gfmt=new Intl.DateTimeFormat(locale,{month:'long',timeZone:'UTC',numberingSystem:'latn'});
+  const hdate=d=>hijriParts(new Date(+d+hijriOffset*dayMs));
+  const occasionMap={'1-1':tr.newYear,'3-12':tr.milad,'7-27':tr.miraj,'8-15':tr.baraat,'9-1':tr.ramadan,'9-27':tr.qadr,'10-1':tr.fitr,'12-10':tr.adha};
   const weekdays=lang==='nl'?['Zo','Ma','Di','Wo','Do','Vr','Za']:lang==='ur'?['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  grid.innerHTML=`<div style="font-weight:700;margin-bottom:8px">${monthName} ${current.year} AH — ${tr.monthDays}</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:5px">${weekdays.map(x=>`<div class="meta" style="text-align:center;font-weight:700">${x}</div>`).join('')}</div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px">${cells.join('')}</div>`;
-  const occasionMap={
-   '1-1':tr.newYear,'3-12':tr.milad,'7-27':tr.miraj,'8-15':tr.baraat,'9-1':tr.ramadan,'9-27':tr.qadr,'10-1':tr.fitr,'12-10':tr.adha
-  };
+  const monthTitle=m=>state.mode==='h'?names[m-1]:gfmt.format(new Date(Date.UTC(state.year,m-1,1,12)));
+  function monthStart(m){
+   if(state.mode==='g')return new Date(Date.UTC(state.year,m-1,1,12));
+   const estimate=+today+Math.round(((state.year-current.year)*12+m-current.month)*29.53059)*dayMs;
+   for(let i=-45;i<=45;i++){const d=new Date(estimate+i*dayMs),h=hdate(d);if(h.year===state.year&&h.month===m&&h.day===1)return d;}
+   return null;
+  }
+  function monthHtml(m){
+   const start=monthStart(m);if(!start)return `<p>${tr.failed}</p>`;
+   const cells=Array(start.getUTCDay()).fill('<div></div>');
+   for(let i=0;i<31;i++){
+    const d=new Date(+start+i*dayMs),h=hdate(d);if(state.mode==='h'?(h.month!==m||h.year!==state.year):d.getUTCMonth()!==m-1)break;
+    const primary=state.mode==='h'?h.day:d.getUTCDate();
+    const secondary=state.mode==='h'?`${d.getUTCDate()}${i===0||d.getUTCDate()===1?' '+gfmt.format(d):''}`:`${h.day}${i===0||h.day===1?' '+names[h.month-1]:''}`;
+    const special=occasionMap[`${h.month}-${h.day}`];
+    cells.push(`<div style="border:1px solid var(--line);border-radius:8px;padding:5px 1px;text-align:center;min-height:54px;background:${+d===+today?'#176b45':'var(--card)'};${+d===+today?'color:white;':''}${special?'border:2px solid #b99a42;':''}" title="${special||''}"><b dir="ltr">${primary}</b><div style="font-size:11px;overflow-wrap:anywhere">${secondary}</div>${special?'<span style="color:#b99a42">●</span>':''}</div>`);
+   }
+   return `<section style="margin:12px 0"><b>${monthTitle(m)} ${state.year} ${state.mode==='h'?'AH':''}</b><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:8px">${weekdays.map(x=>`<div class="meta" style="text-align:center;font-size:11px">${x}</div>`).join('')}${cells.join('')}</div></section>`;
+  }
+  grid.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="btn" data-cal="g">${ui[0]}</button><button class="btn" data-cal="h">${ui[1]}</button><button class="btn" data-cal="all" aria-pressed="${state.all}">${ui[2]}</button><button class="btn" data-cal="today">${ui[3]}</button></div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><button class="btn" data-cal="prev" aria-label="${ui[4]}">‹</button><select id="iqCalMonth" style="max-width:48%">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${state.month===i+1?'selected':''}>${monthTitle(i+1)}</option>`).join('')}</select><input id="iqCalYear" type="number" min="${state.mode==='h'?1300:1900}" max="${state.mode==='h'?1600:2100}" value="${state.year}" style="width:75px" aria-label="Year"><button class="btn" data-cal="next" aria-label="${ui[5]}">›</button></div>${(state.all?Array.from({length:12},(_,i)=>i+1):[state.month]).map(monthHtml).join('')}`;
+  grid.querySelectorAll('[data-cal]').forEach(btn=>btn.onclick=()=>{const action=btn.dataset.cal;if(action==='g'||action==='h'||action==='today'){if(action!=='today')state.mode=action;state.year=state.mode==='h'?current.year:today.getUTCFullYear();state.month=state.mode==='h'?current.month:today.getUTCMonth()+1;state.all=false;}else if(action==='all')state.all=!state.all;else{const step=action==='next'?1:-1;if(state.all)state.year+=step;else{state.month+=step;if(state.month===13){state.month=1;state.year++;}if(state.month===0){state.month=12;state.year--;}}}renderHijriMonth();});
+  grid.querySelector('#iqCalMonth').onchange=e=>{state.month=+e.target.value;state.all=false;renderHijriMonth();};
+  grid.querySelector('#iqCalYear').onchange=e=>{const y=+e.target.value;if(Number.isInteger(y)&&y>=+e.target.min&&y<=+e.target.max)state.year=y;renderHijriMonth();};
   const rows=[];
   for(let delta=0;delta<400;delta++){
    const d=new Date(today.getTime()+delta*86400000), h=hijriParts(new Date(d.getTime()+hijriOffset*86400000));
