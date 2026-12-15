@@ -1,4 +1,4 @@
-const CACHE_VERSION='iqra92-shell-v16';
+const CACHE_VERSION='iqra92-shell-v17';
 const AUDIO_CACHE='iqra92-quran-audio-v1';
 const ADHAN_CACHE='iqra92-adhan-audio-v4';
 const ADHAN_URL=new URL('./adhan_alrajhi_2026-12-12_1.5x.mp3',self.registration.scope).href;
