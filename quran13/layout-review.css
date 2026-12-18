@@ -1,0 +1,25 @@
+/* Shared review layout; no Quran text edits. */
+.page{width:min(680px,calc(100% - 24px));max-width:680px;box-sizing:border-box;padding:18px 22px;zoom:1!important;container-type:inline-size;position:relative}
+.page .line{font-size:4.75cqw;height:2.2em;line-height:2.2;display:flex;justify-content:space-between;align-items:center;gap:.12em;white-space:nowrap;position:relative}
+.page .line>span{flex-shrink:0}
+.page .line:has(strong),.page .line:not(:has(>span)),.page .line:has(>span:only-child){justify-content:center}
+.page .end{display:inline-grid;place-items:center;position:relative;box-sizing:border-box;font:600 0.68em/1 Arial,sans-serif;width:1.75em;height:1.75em;min-width:0;min-height:0;border:1px solid;border-radius:50%;margin:0 .22em;vertical-align:middle;direction:ltr}
+.page .mark{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:1em;line-height:1;white-space:nowrap}
+.page .ruku-inline{display:inline-flex;vertical-align:middle;margin-inline:.12em;align-items:center;font-size:.8em;line-height:1}
+.page .ruku-inline svg{width:1em;height:1.2em;overflow:visible}
+.page .ruku-margin{position:absolute;inset-inline-end:-20px;width:18px;top:50%;transform:translateY(-50%);font:600 10px/1.1 Arial;text-align:center;white-space:normal}
+
+/* Keep markers above the circle, in a separate visual band. */
+.page .line{height:3.1em;line-height:2.2}
+.page .end .mark{bottom:calc(100% + .22em);display:flex;align-items:center;justify-content:center;gap:.12em;font-family:IndoPak,serif;line-height:1.35;direction:rtl}
+.page .end .ruku-above{position:static;display:inline-flex;align-items:center;line-height:1;transform:none;margin:0}
+.page .end .ruku-above svg{display:block;width:1.15em;height:1.3em;overflow:visible}
+
+/* v05: restore the existing source glyph coverage for end marks.
+   Do not substitute or delete any Quran characters. */
+.page .end .mark{font-family:IqraSource03,IqraPrivateMarks,IndoPak,serif;font-weight:600;color:#17251d;line-height:1.35;bottom:calc(100% + .25em)}
+.page .end .mark .ruku svg text{font-family:Arial,sans-serif;font-weight:700;fill:currentColor}
+
+/* v06: keep existing ruku numerals legible, including two-digit values. */
+.page .end .ruku-above svg text{font-weight:700;stroke:none}
+.page .ruku-margin{color:#17251d;font-weight:700}
