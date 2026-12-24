@@ -841,7 +841,7 @@ window.playAyah=function(el,num){
   </label>`;
  status.parentNode.insertBefore(controls,status.nextSibling);
  const cityInput=controls.querySelector('#prayerCityInput'), schoolSelect=controls.querySelector('#prayerSchool'), methodSelect=controls.querySelector('#prayerMethod');
- const savedCity=localStorage.getItem('iqra92_prayer_city')||'Hillegom, Netherlands';
+ const savedCity=localStorage.getItem('iqra92_prayer_city')||'';
  cityInput.value=savedCity;
  const savedSchool=localStorage.getItem('quranPrayerSchool'); if(savedSchool==='0'||savedSchool==='1')schoolSelect.value=savedSchool;
  const savedMethod=localStorage.getItem('quranPrayerMethod'); if(savedMethod&&['1','2','3','4','5'].includes(savedMethod))methodSelect.value=savedMethod;
@@ -966,9 +966,7 @@ window.playAyah=function(el,num){
    try{await fetchByCoordinates(pos.coords.latitude,pos.coords.longitude,'آپ کا موجودہ مقام');}
    catch(e){setStatus('مقام مل گیا، لیکن نمازوں کے اوقات حاصل نہیں ہو سکے۔ انٹرنیٹ چیک کریں یا شہر منتخب کریں۔');}
   },err=>{
-   const fallback=localStorage.getItem('iqra92_prayer_city')||'Hillegom, Netherlands';
-   cityInput.value=fallback;
-   fetchByAddress(fallback).catch(()=>setStatus('Prayer times could not be loaded. Open Settings and choose a city and country.'));
+   setStatus('Prayer times could not be loaded. Enable location or choose your city and country.');
   },{enableHighAccuracy:false,timeout:5000,maximumAge:300000});
  }
  controls.querySelector('#useMyLocation').addEventListener('click',useCurrentLocation);
@@ -983,9 +981,7 @@ window.playAyah=function(el,num){
  }));
  cityInput.addEventListener('keydown',e=>{if(e.key==='Enter')controls.querySelector('#prayerCitySearch').click();});
  // Restore today's verified timings synchronously, then refresh without a click.
- const restored=restorePrayerCache();
- const previous=readPrayerCache();
- setTimeout(()=>{if(previous?.mode==='address')fetchByAddress(cityInput.value).catch(()=>{if(!restored)setStatus('Prayer times unavailable. Check your connection.');});else useCurrentLocation();},100);
+ setTimeout(useCurrentLocation,100);
 
 })();
 </script>
